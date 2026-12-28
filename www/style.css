@@ -1,0 +1,16 @@
+body { margin:0; background:#f3f6fa; color:#152842; font:17px/1.5 system-ui,sans-serif }
+main { width:min(94%,990px); margin:4vh auto }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; border-bottom:1px solid #ccd7e4; padding-bottom:18px }
+strong { color:#1455bd }
+h1 { margin:7vh 0 0; font-size:clamp(26px,4vw,44px); letter-spacing:-.04em }
+p { color:#45617a; margin:6px 0 30px }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:24px }
+section { padding:26px; border-radius:16px; background:white; border-top:5px solid #08786d; box-shadow:0 6px 24px #1833490b }
+section + section { border-color:#245fcc }
+h2 { margin:0 0 6px }
+small { color:#07604b; background:#e1f7ee; padding:4px 10px; border-radius:10px }
+.error { color:#94241c }
+table { margin-top:24px; width:100%; border-collapse:collapse; text-align:left }
+td,th { border-bottom:1px solid #e6edf2; padding:12px 6px; overflow-wrap:anywhere }
+th { color:#4e6178; font-size:14px; background:#f5f8fc }
+td:first-child { width:20%; color:#51647a; font-variant-numeric:tabular-nums }

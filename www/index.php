@@ -1,53 +1,53 @@
-<!-- put in ./www directory -->
-
-<html>
- <head>
-  <title>Hello...</title>
-
-  <!-- <meta charset="utf-8">  -->
-
-  <link rel="stylesheet" href="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
-  <script src="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
-
+<?php
+$sources = [
+    'MySQL' => ['mysql:host=db;dbname=myDb;charset=utf8mb4', 'user', 'MYSQL_PASSWORD', 'SELECT id, name FROM Person ORDER BY id'],
+    'PostgreSQL' => ['pgsql:host=postgresql;dbname=training', 'student', 'POSTGRES_PASSWORD', 'SELECT id, name FROM person ORDER BY id']
+];
+function escape(string $text): string {
+    return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+?>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Две базы данных · ИБ3</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Hi! I'm happy</h1>
-
-
-    <?php
-    $conn = mysqli_connect('db', 'user', 'test', 'myDb');
-
-    if (mysqli_connect_errno()) {
-      echo "Failed to connect to MySQL: " . mysqli_connect_error();
-      exit();
+<main>
+<header><strong>Docker Compose</strong><span>Горб Даниил · ИБ3</span></header>
+<h1>Список пользователей</h1>
+<p>Данные из двух независимых баз на момент загрузки страницы.</p>
+<div class="grid">
+<?php foreach ($sources as $title => [$dsn, $user, $passwordKey, $sql]):
+    try {
+        $db = new PDO($dsn, $user, getenv($passwordKey), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        $rows = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $error) {
+        error_log($title . ' SQLSTATE ' . $error->getCode());
+        $rows = null;
     }
-
-    echo("hhh");
-
-    $query = "SELECT * From Person";
-    $result = mysqli_query($conn, $query);
-
-    echo '<table class="table table-striped">';
-    echo '<thead><tr><th></th><th>id</th><th>name</th></tr></thead>';
-    while($value = $result->fetch_array())
-    {
-        echo '<tr>';
-        echo '<td><a href="#"><span class="glyphicon glyphicon-search"></span></a></td>';
-        foreach($value as $element){
-            echo '<td>' . $element . '</td>';
-        }
-
-        echo '</tr>';
-    }
-    echo '</table>';
-
-    $result->close();
-
-    mysqli_close($conn);
-
-    ?>
-    </div>
+?>
+<section>
+<h2><?= $title ?></h2>
+<?php if ($rows === null): ?>
+<p class="error">Не удалось загрузить данные</p>
+<?php else: ?>
+<small>Подключено · Записей <?= count($rows) ?></small>
+<table>
+<thead><tr><th>ID</th><th>Имя</th></tr></thead>
+<tbody>
+<?php foreach ($rows as $row): ?>
+<tr><td><?= (int)$row['id'] ?></td><td><?= escape($row['name']) ?></td></tr>
+<?php endforeach ?>
+</tbody>
+</table>
+<?php endif ?>
+</section>
+<?php endforeach ?>
+</div>
+</main>
 </body>
 </html>

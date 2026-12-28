@@ -1,42 +1,56 @@
-version: "2"
 services:
-    www:
-        build: .
-        ports: 
-            - "8001:80"
-        volumes:
-            - ./www:/var/www/html/
-        links:
-            - db
-        networks:
-            - default
-        depends_on:
-            - db
-    db:
-        image: mysql:5.7.13
-        ports: 
-            - "3306:3306"
-        environment:
-            MYSQL_DATABASE: myDb
-            MYSQL_USER: user
-            MYSQL_PASSWORD: test
-            MYSQL_ROOT_PASSWORD: test
-        volumes:
-            - ./dump:/docker-entrypoint-initdb.d
-            - persistent:/var/lib/mysql
-        networks:
-            - default
-    phpmyadmin:
-        image: phpmyadmin
-        links: 
-            - db:db
-        ports:
-            - 8000:80
-        environment:
-            MYSQL_USER: user
-            MYSQL_PASSWORD: test
-            MYSQL_ROOT_PASSWORD: test
+  www:
+    build: .
+    ports: ["127.0.0.1:8001:80"]
+    volumes: ["./www:/var/www/html:ro"]
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-test}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo_pg}
+    depends_on:
+      db:
+        condition: service_healthy
+      postgresql:
+        condition: service_healthy
 
-            
+  db:
+    image: mysql:5.7.44
+    environment:
+      MYSQL_DATABASE: myDb
+      MYSQL_USER: user
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-test}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-test}
+    volumes:
+      - ./dump:/docker-entrypoint-initdb.d:ro
+      - persistent:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    environment:
+      PMA_HOST: db
+    ports: ["127.0.0.1:8000:80"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  postgresql:
+    image: avgust5636/my-postgresql:1.0
+    environment:
+      POSTGRES_DB: training
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo_pg}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "student", "-d", "training"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
 volumes:
-    persistent:
+  persistent:
+  pg_data:
